@@ -4,3 +4,5 @@
 
 layout: home
 ---
+
+Work in progress, visit me on [LinkedIn](https://www.linkedin.com/in/sandrocferreira).
