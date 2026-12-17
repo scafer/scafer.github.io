@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amparo Launcher · a simple Android home screen</title>
+<meta name="description" content="Amparo Launcher is a free Android home screen with big buttons, calls that ask first, automatic answering and SMS alerts to family.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --paper: #f6f7f4; --surface: #ffffff; --ink: #15191f; --muted: #5b6370; --line: #d9ddd6;
+  --label: #f2d21b; --label-ink: #15191f; --good: #1f7a4d; --brand: #1565c0; --alert: #c62828;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12151a; --surface: #1a1f26; --ink: #eef0ec; --muted: #9aa3ae; --line: #2c333c;
+    --label: #e9c912; --good: #4cc18a; --brand: #7fa6ea; --alert: #ef6b6b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12151a; --surface: #1a1f26; --ink: #eef0ec; --muted: #9aa3ae; --line: #2c333c;
+  --label: #e9c912; --good: #4cc18a; --brand: #7fa6ea; --alert: #ef6b6b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; text-wrap: balance; margin: 0; }
+h3 { font-size: 1.15rem; font-weight: 700; font-stretch: 95%; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--brand); }
+.muted { color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.page { max-width: 1040px; margin: 0 auto; padding-inline: 20px; }
+.nav { display: flex; align-items: center; gap: 16px; padding-block: 18px; }
+.nav .brand { display: flex; align-items: center; gap: 10px; font: 800 1.05rem var(--display); font-stretch: 85%; color: var(--ink); text-decoration: none; margin-right: auto; }
+.nav .brand img { width: 28px; height: 28px; }
+.nav a { color: var(--ink); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+.nav a:hover { text-decoration: underline; }
+.nav a, .nav .brand { white-space: nowrap; }
+@media (max-width: 460px) { .nav a[href="#support"] { display: none; } }
+.lang { font: 600 0.75rem var(--mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.site { display: grid; gap: 64px; padding-block: 24px 64px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+.hero-copy { display: grid; gap: 16px; min-width: 0; }
+.hero-copy h1 { font-size: clamp(2.2rem, 5.5vw, 3.6rem); font-stretch: 68%; font-weight: 900; }
+.hero-copy h1 mark { background: var(--label); color: var(--label-ink); padding: 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 0.82rem var(--body); border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* Phone demo: a drawn copy of the real home screen. */
+.demo { display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.phone { width: 280px; max-width: 100%; aspect-ratio: 9 / 18; border: 10px solid var(--ink); border-radius: 36px; background: #fff; position: relative; overflow: hidden; color: #15191f; }
+.screen { position: absolute; inset: 0; padding: 22px 14px 14px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; transition: opacity .3s; }
+.clock { font: 800 3rem/1 var(--display); font-stretch: 80%; text-align: center; }
+.date { text-align: center; font-size: .95rem; font-weight: 600; }
+.date small { display: block; font: 500 .72rem var(--mono); color: #5b6370; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.tile { border: 2px solid #d9ddd6; border-radius: 12px; display: grid; justify-items: center; gap: 4px; padding: 8px 4px; font-weight: 700; font-size: .95rem; transition: transform .15s, border-color .15s; }
+.tile.press { transform: scale(.94); border-color: var(--brand); }
+.av { width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; font: 800 1.4rem var(--display); color: #fff; }
+.bigbtn { border-radius: 12px; background: #1565c0; color: #fff; text-align: center; font-weight: 700; padding: 12px; }
+.missed { background: #c62828; color: #fff; border-radius: 12px; padding: 8px 10px; font-size: .8rem; font-weight: 600; line-height: 1.35; }
+.sheet { position: absolute; inset: 0; background: rgb(0 0 0 / .45); display: grid; align-items: end; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.sheet.show { opacity: 1; }
+.sheet .box { background: #fff; border-radius: 18px 18px 0 0; padding: 16px 14px; display: grid; gap: 8px; transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.9,.3,1.1); }
+.sheet.show .box { transform: none; }
+.sheet .q { font: 800 1.4rem var(--display); font-stretch: 85%; text-align: center; }
+.opt { border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; background: #eef2f8; transition: background .15s, color .15s; }
+.opt.go { background: #1f7a4d; color: #fff; }
+.opt.press { background: #15191f; color: #fff; }
+.full { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; background: #0f2a4a; color: #fff; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.full.show { opacity: 1; }
+.full .big { font: 800 1.8rem var(--display); font-stretch: 80%; }
+.full .av { width: 84px; height: 84px; font-size: 2.2rem; border-radius: 50%; }
+.ring { font: 600 .8rem var(--mono); background: rgb(255 255 255 / .12); border-radius: 999px; padding: 4px 12px; }
+.ok { background: #1f7a4d; }
+.msgs { background: #f2f3f5; color: #15191f; align-content: start; justify-items: stretch; text-align: left; padding: 22px 14px; }
+.msgs .who { font-weight: 700; font-size: .95rem; border-bottom: 1px solid #d9ddd6; padding-bottom: 8px; }
+.bubble { background: #fff; border: 1px solid #d9ddd6; border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: .88rem; line-height: 1.4; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+.bubble.in { opacity: 1; transform: none; }
+.bubble small { display: block; font: 500 .68rem var(--mono); color: #5b6370; margin-top: 4px; }
+.finger { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: rgb(21 101 192 / .35); border: 2px solid rgb(21 101 192 / .8); left: 50%; top: 110%; transform: translate(-50%, -50%); transition: left .5s ease, top .5s ease, transform .12s; pointer-events: none; z-index: 5; }
+.finger.tap { transform: translate(-50%, -50%) scale(.75); }
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 280px; max-width: 100%; }
+.demo-status { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); min-height: 1.2em; }
+.replay { font: 600 0.75rem var(--mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.replay:hover { border-color: var(--ink); }
+
+.head { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+.stat { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+.block { display: grid; gap: 16px; }
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .features { grid-template-columns: 1fr; } }
+.feature { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; background: var(--surface); }
+.feature b { font: 600 0.95rem var(--body); }
+.feature span { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+.feature .k { font: 600 0.66rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.feature.key { border-color: var(--ink); }
+.feature.key .k { background: var(--label); color: var(--label-ink); width: fit-content; padding: 0 6px; }
+
+.xsteps { display: grid; gap: 14px; }
+.xstep { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: start; }
+.xstep .n { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font: 600 0.8rem var(--mono); }
+.xstep > div { min-width: 0; display: grid; gap: 4px; }
+.story p { font-size: 1.1rem; }
+.support { border: 2px solid var(--ink); border-radius: 12px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 14px; background: var(--surface); }
+.support h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); font-weight: 800; font-stretch: 80%; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.cta { font: 600 0.88rem var(--body); text-decoration: none; padding: 9px 16px; border-radius: 8px; border: 2px solid var(--ink); color: var(--ink); }
+.cta.primary { background: var(--ink); color: var(--paper); }
+.cta:focus-visible, .chip:focus-visible, .replay:focus-visible, .lang:focus-visible, .nav a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.foot { border-top: 1px solid var(--line); padding-block: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.85rem; color: var(--muted); }
+.foot a { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="./"><img src="icon.svg" alt="">Amparo Launcher</a>
+    <a href="https://play.google.com/store/apps/details?id=org.amparo.launcher" data-t="navDownload">Google Play</a>
+    <a href="#support" data-t="navSupport">Support</a>
+    <select class="lang" id="lang" aria-label="Language"></select>
+  </nav>
+
+  <main class="site">
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow" data-t="eyebrow">Android launcher · free · no ads · no internet</span>
+        <h1 data-t="h1" data-html>A phone that is <mark>easy to use</mark>. And family close by.</h1>
+        <p class="muted" data-t="lead">Amparo Launcher replaces the home screen with big buttons, calls that ask before dialing, automatic answering and SMS alerts to family. For older people, low vision, or anyone who wants less to go wrong. A family member sets it up once.</p>
+        <div class="chips" role="group" aria-label="Demo">
+          <button class="chip" type="button" data-scene="call" aria-pressed="true" data-t="chipCall">Make a call</button>
+          <button class="chip" type="button" data-scene="answer" aria-pressed="false" data-t="chipAnswer">Answers by itself</button>
+          <button class="chip" type="button" data-scene="alert" aria-pressed="false" data-t="chipAlert">Family alert</button>
+        </div>
+        <div class="ctas">
+          <a class="cta primary" href="https://play.google.com/store/apps/details?id=org.amparo.launcher" data-t="ctaDownload">Get it on Google Play</a>
+          <a class="cta" href="#support" data-t="ctaSupport">Support the project</a>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="phone" id="phone" aria-hidden="true">
+          <div class="screen">
+            <div><div class="clock" id="clock">10:42</div></div>
+            <div class="date"><span id="date"></span><small id="battery">🔋 85%</small></div>
+            <div class="tiles">
+              <div class="tile" id="t0"><div class="av" style="background:#8e5b3f">M</div><span id="n0">Maria</span></div>
+              <div class="tile" id="t1"><div class="av" style="background:#3f6e8e">J</div><span id="n1">João</span></div>
+              <div class="tile" id="t2"><div class="av" style="background:#5b7a3f">A</div><span id="n2">Ana</span></div>
+              <div class="tile" id="t3"><div class="av" style="background:#7a3f6e">P</div><span id="n3">Pedro</span></div>
+            </div>
+            <div style="display:grid;gap:8px">
+              <div class="missed" id="missed" hidden></div>
+              <div class="bigbtn" data-t="contacts">Contacts</div>
+            </div>
+          </div>
+          <div class="sheet" id="sheet"><div class="box">
+            <div class="q" id="q">Call Maria?</div>
+            <div class="opt" id="o0" data-t="way0">Phone call</div>
+            <div class="opt" id="o1" data-t="way1">WhatsApp video</div>
+            <div class="opt" id="o2" data-t="cancel">Cancel</div>
+          </div></div>
+          <div class="full" id="calling">
+            <div class="av" style="background:#8e5b3f">M</div>
+            <div class="big">Maria</div>
+            <div class="ring" id="callingText">Calling…</div>
+          </div>
+          <div class="full" id="incoming">
+            <div class="av" style="background:#5b7a3f">A</div>
+            <div class="big">Ana</div>
+            <div class="ring" id="ring">Incoming call</div>
+          </div>
+          <div class="full msgs" id="msgs">
+            <div class="who" data-t="familyPhone">Ana's phone · Messages</div>
+            <div class="bubble" id="bubble"></div>
+          </div>
+          <div class="finger" id="finger"></div>
+        </div>
+        <div class="status-row"><div class="demo-status" id="status" aria-live="polite"></div><button class="replay" id="replay" type="button" data-t="replay">Replay ↻</button></div>
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="head"><h3 data-t="featTitle">What it does</h3><span class="stat" data-t="featStat">everything stays on the phone</span></div>
+      <div class="features">
+        <div class="feature key"><span class="k" data-t="kHome">home</span><b data-t="f1t">Big buttons with photos</b><span data-t="f1d">Up to 6 people, with photo and name, big clock, date and battery. Nothing else to get lost in.</span></div>
+        <div class="feature key"><span class="k" data-t="kHome">home</span><b data-t="f2t">Asks before calling</b><span data-t="f2d">"Call Maria?" with big buttons: phone, WhatsApp or Telegram. Nothing dials with a single touch.</span></div>
+        <div class="feature key"><span class="k" data-t="kCalls">calls</span><b data-t="f3t">Answers by itself</b><span data-t="f3d">Phone, WhatsApp and Telegram calls from chosen people are answered after a few seconds, on speaker.</span></div>
+        <div class="feature"><span class="k" data-t="kCalls">calls</span><b data-t="f4t">Missed calls in sight</b><span data-t="f4d">A red card on the home screen. One tap calls back.</span></div>
+        <div class="feature key"><span class="k" data-t="kFamily">family</span><b data-t="f5t">SMS alerts</b><span data-t="f5d">If the phone goes unused for hours (sleep hours don't count), when the battery is low, and an "all working" message every Sunday.</span></div>
+        <div class="feature"><span class="k" data-t="kFamily">family</span><b data-t="f6t">Ringer comes back</b><span data-t="f6d">If the volume is turned down or set to silent, it goes back to maximum after a while.</span></div>
+        <div class="feature"><span class="k" data-t="kSafe">safe</span><b data-t="f7t">Settings behind a PIN</b><span data-t="f7d">Hold the clock for 5 seconds and enter the PIN. The back button does nothing on the home screen.</span></div>
+        <div class="feature"><span class="k" data-t="kSafe">safe</span><b data-t="f8t">Private by design</b><span data-t="f8d">No internet, no ads, no accounts, no data collected.</span></div>
+        <div class="feature"><span class="k" data-t="kLang">languages</span><b data-t="f9t">8 languages</b><span data-t="f9d">English, Portuguese, Spanish, French, German, Italian, Dutch and Polish.</span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="head"><h3 data-t="setupTitle">Set up in 3 steps</h3><span class="stat" data-t="setupStat">about 10 minutes, done by a family member</span></div>
+      <div class="xsteps">
+        <div class="xstep"><span class="n">1</span><div><b data-t="s1t">Install the app</b><p class="muted" data-t="s1d">Install it from Google Play and open it. Android 8 or newer, on a phone with a SIM card.</p></div></div>
+        <div class="xstep"><span class="n">2</span><div><b data-t="s2t">Follow the checklist</b><p class="muted" data-t="s2d">The settings show what is missing. Tap "Do it" on each step until it says "All set ✓": PIN, permissions, battery, home screen.</p></div></div>
+        <div class="xstep"><span class="n">3</span><div><b data-t="s3t">Add the people</b><p class="muted" data-t="s3d">Who appears on the home screen, whose calls are answered automatically, and who gets the SMS alerts. Everything saves on its own.</p></div></div>
+      </div>
+    </section>
+
+    <section class="block story">
+      <h3 data-t="storyTitle">Why Amparo exists</h3>
+      <p class="muted" data-t="storyText">This project started when I tried to set up a phone for an 86-year-old and could not find anything suitable. The launchers I found either showed ads or had to be paid for before you could even try them. So I built the one I was looking for: simple, free, and without ads.</p>
+    </section>
+
+    <section class="support" id="support">
+      <span class="eyebrow" data-t="supEyebrow">free · no ads · made in spare time</span>
+      <h2 data-t="supTitle">Support the project</h2>
+      <p class="muted" data-t="supText">Amparo Launcher will always be free and without ads. If it helps your family, a small donation helps pay for development and the tools behind it. Suggestions and bug reports are just as welcome.</p>
+      <div class="ctas">
+        <a class="cta primary" href="https://www.paypal.com/paypalme/scaf3r" data-t="supDonate">Donate with PayPal</a>
+        <a class="cta" href="mailto:sandroacferreira@gmail.com?subject=Amparo%20Launcher" data-t="supIssue">Suggestions and problems</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span data-t="footNote">Free · no ads · no data collected</span>
+    <a href="privacy.html" data-t="privacy">Privacy policy</a>
+    <a href="terms.html" data-t="terms">Terms of use</a>
+    <a href="../">scafer.github.io</a>
+  </footer>
+</div>
+<script src="lang.js"></script>
+<script>
+const T = {
+ "en": {
+  "navDownload": "Google Play",
+  "navSupport": "Support",
+  "terms": "Terms of use",
+  "eyebrow": "Android launcher · free · no ads · no internet",
+  "h1": "A phone that is <mark>easy to use</mark>. And family close by.",
+  "lead": "Amparo Launcher replaces the home screen with big buttons, calls that ask before dialing, automatic answering and SMS alerts to family. For older people, low vision, or anyone who wants less to go wrong. A family member sets it up once.",
+  "chipCall": "Make a call",
+  "chipAnswer": "Answers by itself",
+  "chipAlert": "Family alert",
+  "ctaDownload": "Get it on Google Play",
+  "ctaSupport": "Support the project",
+  "contacts": "Contacts",
+  "way0": "Phone call",
+  "way1": "WhatsApp video",
+  "cancel": "Cancel",
+  "familyPhone": "Ana's phone · Messages",
+  "replay": "Replay ↻",
+  "callQ": "Call {n}?",
+  "calling": "Calling…",
+  "incoming": "Incoming call",
+  "answerIn": "Answering in {n} s",
+  "answered": "Answered · speaker on 🔊",
+  "missed": "Missed call from João (10:15)\nTap to call back",
+  "sms": "Warning (Amparo): Maria's phone has not been used for over 12 hours. Please call.",
+  "stTap": "tap a person",
+  "stAsk": "asks how to call",
+  "stCall": "calling, only after confirming",
+  "stRing": "a chosen person is calling",
+  "stCount": "counting down…",
+  "stAnswered": "answered on speaker, no touch needed",
+  "stIdle": "phone unused for {n} h…",
+  "stSms": "SMS sent to the family",
+  "featTitle": "What it does",
+  "featStat": "everything stays on the phone",
+  "kHome": "home",
+  "kCalls": "calls",
+  "kFamily": "family",
+  "kSafe": "safe",
+  "kLang": "languages",
+  "f1t": "Big buttons with photos",
+  "f1d": "Up to 6 people, with photo and name, big clock, date and battery. Nothing else to get lost in.",
+  "f2t": "Asks before calling",
+  "f2d": "\"Call Maria?\" with big buttons: phone, WhatsApp or Telegram. Nothing dials with a single touch.",
+  "f3t": "Answers by itself",
+  "f3d": "Phone, WhatsApp and Telegram calls from chosen people are answered after a few seconds, on speaker.",
+  "f4t": "Missed calls in sight",
+  "f4d": "A red card on the home screen. One tap calls back.",
+  "f5t": "SMS alerts",
+  "f5d": "If the phone goes unused for hours (sleep hours don't count), when the battery is low, and an \"all working\" message every Sunday.",
+  "f6t": "Ringer comes back",
+  "f6d": "If the volume is turned down or set to silent, it goes back to maximum after a while.",
+  "f7t": "Settings behind a PIN",
+  "f7d": "Hold the clock for 5 seconds and enter the PIN. The back button does nothing on the home screen.",
+  "f8t": "Private by design",
+  "f8d": "No internet, no ads, no accounts, no data collected.",
+  "f9t": "8 languages",
+  "f9d": "English, Portuguese, Spanish, French, German, Italian, Dutch and Polish.",
+  "setupTitle": "Set up in 3 steps",
+  "setupStat": "about 10 minutes, done by a family member",
+  "s1t": "Install the app",
+  "s1d": "Install it from Google Play and open it. Android 8 or newer, on a phone with a SIM card.",
+  "s2t": "Follow the checklist",
+  "s2d": "The settings show what is missing. Tap \"Do it\" on each step until it says \"All set ✓\": PIN, permissions, battery, home screen.",
+  "s3t": "Add the people",
+  "s3d": "Who appears on the home screen, whose calls are answered automatically, and who gets the SMS alerts. Everything saves on its own.",
+  "supEyebrow": "free · no ads · made in spare time",
+  "supTitle": "Support the project",
+  "supText": "Amparo Launcher will always be free and without ads. If it helps your family, a small donation helps pay for development and the tools behind it. Suggestions and bug reports are just as welcome.",
+  "supDonate": "Donate with PayPal",
+  "supIssue": "Suggestions and problems",
+  "footNote": "Free · no ads · no data collected",
+  "privacy": "Privacy policy",
+  "storyTitle": "Why Amparo exists",
+  "storyText": "This project started when I tried to set up a phone for an 86-year-old and could not find anything suitable. The launchers I found either showed ads or had to be paid for before you could even try them. So I built the one I was looking for: simple, free, and without ads."
+ },
+ "pt": {
+  "navDownload": "Google Play",
+  "navSupport": "Apoiar",
+  "terms": "Termos de utilização",
+  "eyebrow": "Launcher Android · gratuito · sem anúncios · sem internet",
+  "h1": "Um telemóvel <mark>fácil de usar</mark>. E a família por perto.",
+  "lead": "O Amparo Launcher substitui o ecrã inicial por botões grandes, chamadas que perguntam antes de ligar, atendimento automático e avisos por SMS à família. Para pessoas idosas, com pouca visão, ou para quem quer menos complicação. Um familiar configura uma vez.",
+  "chipCall": "Fazer uma chamada",
+  "chipAnswer": "Atende sozinho",
+  "chipAlert": "Aviso à família",
+  "ctaDownload": "Disponível na Google Play",
+  "ctaSupport": "Apoiar o projeto",
+  "contacts": "Contactos",
+  "way0": "Chamada normal",
+  "way1": "WhatsApp vídeo",
+  "cancel": "Cancelar",
+  "familyPhone": "Telemóvel da Ana · Mensagens",
+  "replay": "Repetir ↻",
+  "callQ": "Ligar a {n}?",
+  "calling": "A ligar…",
+  "incoming": "Chamada a chegar",
+  "answerIn": "Atende em {n} s",
+  "answered": "Atendida · altifalante ligado 🔊",
+  "missed": "Chamada perdida de João (10:15)\nToque para ligar",
+  "sms": "Aviso (Amparo): o telemóvel de Maria não é usado há mais de 12 horas. Convém ligar.",
+  "stTap": "toca numa pessoa",
+  "stAsk": "pergunta como ligar",
+  "stCall": "liga só depois de confirmar",
+  "stRing": "uma pessoa escolhida está a ligar",
+  "stCount": "a contar…",
+  "stAnswered": "atendida em altifalante, sem tocar em nada",
+  "stIdle": "telefone sem uso há {n} h…",
+  "stSms": "SMS enviado à família",
+  "featTitle": "O que faz",
+  "featStat": "tudo fica no telefone",
+  "kHome": "ecrã",
+  "kCalls": "chamadas",
+  "kFamily": "família",
+  "kSafe": "seguro",
+  "kLang": "línguas",
+  "f1t": "Botões grandes com fotos",
+  "f1d": "Até 6 pessoas, com foto e nome, hora grande, data e bateria. Nada mais onde se perder.",
+  "f2t": "Pergunta antes de ligar",
+  "f2d": "\"Ligar a Maria?\" com botões grandes: chamada normal, WhatsApp ou Telegram. Nada liga com um toque só.",
+  "f3t": "Atende sozinho",
+  "f3d": "Chamadas normais, de WhatsApp e de Telegram das pessoas escolhidas são atendidas ao fim de alguns segundos, em altifalante.",
+  "f4t": "Chamadas perdidas à vista",
+  "f4d": "Um cartão vermelho no ecrã inicial. Um toque liga de volta.",
+  "f5t": "Avisos por SMS",
+  "f5d": "Se o telefone ficar horas sem uso (as horas de sono não contam), quando a bateria fica fraca, e um \"tudo a funcionar\" todos os domingos.",
+  "f6t": "O toque volta",
+  "f6d": "Se o volume for baixado ou posto em silêncio, volta ao máximo passado algum tempo.",
+  "f7t": "Definições com PIN",
+  "f7d": "Segura na hora 5 segundos e introduz o PIN. O botão Voltar não faz nada no ecrã inicial.",
+  "f8t": "Privado de raiz",
+  "f8d": "Sem internet, sem anúncios, sem contas, sem recolha de dados.",
+  "f9t": "8 línguas",
+  "f9d": "Português, inglês, espanhol, francês, alemão, italiano, neerlandês e polaco.",
+  "setupTitle": "Configurar em 3 passos",
+  "setupStat": "cerca de 10 minutos, feito por um familiar",
+  "s1t": "Instalar a app",
+  "s1d": "Instala-a pela Google Play e abre-a. Android 8 ou mais recente, num telefone com cartão SIM.",
+  "s2t": "Seguir a lista",
+  "s2d": "As definições mostram o que falta. Carrega em \"Fazer\" em cada passo até aparecer \"Tudo pronto ✓\": PIN, autorizações, bateria, ecrã inicial.",
+  "s3t": "Juntar as pessoas",
+  "s3d": "Quem aparece no ecrã inicial, de quem as chamadas são atendidas sozinhas e quem recebe os avisos por SMS. Tudo fica guardado sozinho.",
+  "supEyebrow": "gratuito · sem anúncios · feito no tempo livre",
+  "supTitle": "Apoiar o projeto",
+  "supText": "O Amparo Launcher vai ser sempre gratuito e sem anúncios. Se ajuda a tua família, um pequeno donativo ajuda a pagar o desenvolvimento e as ferramentas por trás. Sugestões e erros encontrados são igualmente bem-vindos.",
+  "supDonate": "Doar com PayPal",
+  "supIssue": "Sugestões e problemas",
+  "footNote": "Gratuito · sem anúncios · sem recolha de dados",
+  "privacy": "Política de privacidade",
+  "storyTitle": "Porque existe o Amparo",
+  "storyText": "Este projeto começou quando tentei preparar um telemóvel para uma pessoa de 86 anos e não encontrei nada adequado. Os launchers que encontrei ou tinham anúncios ou tinham de ser pagos antes sequer de os poder experimentar. Por isso fiz o que andava à procura: simples, gratuito e sem anúncios."
+ },
+ "es": {
+  "navDownload": "Google Play",
+  "navSupport": "Apoyar",
+  "terms": "Condiciones de uso",
+  "eyebrow": "Launcher para Android · gratis · sin anuncios · sin internet",
+  "h1": "Un móvil <mark>fácil de usar</mark>. Y la familia cerca.",
+  "lead": "Amparo Launcher sustituye la pantalla de inicio por botones grandes, llamadas que preguntan antes de marcar, respuesta automática y avisos por SMS a la familia. Para personas mayores, con poca visión o para quien quiere menos complicaciones. Un familiar lo configura una vez.",
+  "chipCall": "Hacer una llamada",
+  "chipAnswer": "Contesta solo",
+  "chipAlert": "Aviso a la familia",
+  "ctaDownload": "Disponible en Google Play",
+  "ctaSupport": "Apoyar el proyecto",
+  "contacts": "Contactos",
+  "way0": "Llamada normal",
+  "way1": "WhatsApp vídeo",
+  "cancel": "Cancelar",
+  "familyPhone": "Móvil de Ana · Mensajes",
+  "replay": "Repetir ↻",
+  "callQ": "¿Llamar a {n}?",
+  "calling": "Llamando…",
+  "incoming": "Llamada entrante",
+  "answerIn": "Contesta en {n} s",
+  "answered": "Contestada · altavoz activado 🔊",
+  "missed": "Llamada perdida de João (10:15)\nToque para llamar",
+  "sms": "Aviso (Amparo): el móvil de Maria no se usa desde hace más de 12 horas. Conviene llamar.",
+  "stTap": "toca a una persona",
+  "stAsk": "pregunta cómo llamar",
+  "stCall": "llama solo tras confirmar",
+  "stRing": "llama una persona elegida",
+  "stCount": "contando…",
+  "stAnswered": "contestada en altavoz, sin tocar nada",
+  "stIdle": "móvil sin usar desde hace {n} h…",
+  "stSms": "SMS enviado a la familia",
+  "featTitle": "Qué hace",
+  "featStat": "todo se queda en el móvil",
+  "kHome": "inicio",
+  "kCalls": "llamadas",
+  "kFamily": "familia",
+  "kSafe": "seguro",
+  "kLang": "idiomas",
+  "f1t": "Botones grandes con fotos",
+  "f1d": "Hasta 6 personas, con foto y nombre, hora grande, fecha y batería. Nada más en lo que perderse.",
+  "f2t": "Pregunta antes de llamar",
+  "f2d": "\"¿Llamar a Maria?\" con botones grandes: llamada normal, WhatsApp o Telegram. Nada llama con un solo toque.",
+  "f3t": "Contesta solo",
+  "f3d": "Las llamadas normales, de WhatsApp y de Telegram de las personas elegidas se contestan a los pocos segundos, en altavoz.",
+  "f4t": "Llamadas perdidas a la vista",
+  "f4d": "Una tarjeta roja en la pantalla de inicio. Un toque devuelve la llamada.",
+  "f5t": "Avisos por SMS",
+  "f5d": "Si el móvil pasa horas sin usarse (las horas de sueño no cuentan), cuando la batería está baja y un \"todo funciona\" cada domingo.",
+  "f6t": "El timbre vuelve",
+  "f6d": "Si se baja el volumen o se pone en silencio, vuelve al máximo pasado un tiempo.",
+  "f7t": "Ajustes con PIN",
+  "f7d": "Mantén pulsada la hora 5 segundos e introduce el PIN. El botón Atrás no hace nada en la pantalla de inicio.",
+  "f8t": "Privado desde el diseño",
+  "f8d": "Sin internet, sin anuncios, sin cuentas, sin recogida de datos.",
+  "f9t": "8 idiomas",
+  "f9d": "Español, inglés, portugués, francés, alemán, italiano, neerlandés y polaco.",
+  "setupTitle": "Configurar en 3 pasos",
+  "setupStat": "unos 10 minutos, lo hace un familiar",
+  "s1t": "Instalar la app",
+  "s1d": "Instálala desde Google Play y ábrela. Android 8 o posterior, en un móvil con tarjeta SIM.",
+  "s2t": "Seguir la lista",
+  "s2d": "Los ajustes muestran lo que falta. Pulsa \"Hacer\" en cada paso hasta que aparezca \"Todo listo ✓\": PIN, permisos, batería, pantalla de inicio.",
+  "s3t": "Añadir a las personas",
+  "s3d": "Quién aparece en la pantalla de inicio, de quién se contestan las llamadas solas y quién recibe los avisos por SMS. Todo se guarda solo.",
+  "supEyebrow": "gratis · sin anuncios · hecho en el tiempo libre",
+  "supTitle": "Apoyar el proyecto",
+  "supText": "Amparo Launcher será siempre gratis y sin anuncios. Si ayuda a tu familia, un pequeño donativo ayuda a pagar el desarrollo y las herramientas que hay detrás. Las sugerencias y los errores encontrados también son bienvenidos.",
+  "supDonate": "Donar con PayPal",
+  "supIssue": "Sugerencias y problemas",
+  "footNote": "Gratis · sin anuncios · sin recogida de datos",
+  "privacy": "Política de privacidad",
+  "storyTitle": "Por qué existe Amparo",
+  "storyText": "Este proyecto empezó cuando intenté preparar un móvil para una persona de 86 años y no encontré nada adecuado. Los launchers que encontré o tenían anuncios o había que pagarlos antes siquiera de poder probarlos. Así que hice el que buscaba: sencillo, gratis y sin anuncios."
+ },
+ "fr": {
+  "navDownload": "Google Play",
+  "navSupport": "Soutenir",
+  "terms": "Conditions d'utilisation",
+  "eyebrow": "Launcher Android · gratuit · sans publicité · sans internet",
+  "h1": "Un téléphone <mark>facile à utiliser</mark>. Et la famille tout près.",
+  "lead": "Amparo Launcher remplace l'écran d'accueil par de grands boutons, des appels qui demandent confirmation, la réponse automatique et des alertes SMS à la famille. Pour les personnes âgées, malvoyantes, ou toute personne qui veut moins de complications. Un proche le configure une seule fois.",
+  "chipCall": "Passer un appel",
+  "chipAnswer": "Répond tout seul",
+  "chipAlert": "Alerte à la famille",
+  "ctaDownload": "Disponible sur Google Play",
+  "ctaSupport": "Soutenir le projet",
+  "contacts": "Contacts",
+  "way0": "Appel normal",
+  "way1": "WhatsApp vidéo",
+  "cancel": "Annuler",
+  "familyPhone": "Téléphone d'Ana · Messages",
+  "replay": "Rejouer ↻",
+  "callQ": "Appeler {n} ?",
+  "calling": "Appel en cours…",
+  "incoming": "Appel entrant",
+  "answerIn": "Réponse dans {n} s",
+  "answered": "Décroché · haut-parleur activé 🔊",
+  "missed": "Appel manqué de João (10:15)\nTouchez pour rappeler",
+  "sms": "Alerte (Amparo) : le téléphone de Maria n'est pas utilisé depuis plus de 12 heures. Appelez-la.",
+  "stTap": "toucher une personne",
+  "stAsk": "demande comment appeler",
+  "stCall": "appelle seulement après confirmation",
+  "stRing": "une personne choisie appelle",
+  "stCount": "compte à rebours…",
+  "stAnswered": "décroché en haut-parleur, sans rien toucher",
+  "stIdle": "téléphone inutilisé depuis {n} h…",
+  "stSms": "SMS envoyé à la famille",
+  "featTitle": "Ce qu'il fait",
+  "featStat": "tout reste sur le téléphone",
+  "kHome": "accueil",
+  "kCalls": "appels",
+  "kFamily": "famille",
+  "kSafe": "sûr",
+  "kLang": "langues",
+  "f1t": "Grands boutons avec photos",
+  "f1d": "Jusqu'à 6 personnes, avec photo et nom, grande horloge, date et batterie. Rien d'autre pour s'y perdre.",
+  "f2t": "Demande avant d'appeler",
+  "f2d": "« Appeler Maria ? » avec de grands boutons : appel normal, WhatsApp ou Telegram. Rien n'appelle d'un seul toucher.",
+  "f3t": "Répond tout seul",
+  "f3d": "Les appels normaux, WhatsApp et Telegram des personnes choisies sont décrochés après quelques secondes, en haut-parleur.",
+  "f4t": "Appels manqués bien visibles",
+  "f4d": "Une carte rouge sur l'écran d'accueil. Un toucher pour rappeler.",
+  "f5t": "Alertes SMS",
+  "f5d": "Si le téléphone reste inutilisé pendant des heures (les heures de sommeil ne comptent pas), quand la batterie est faible, et un « tout fonctionne » chaque dimanche.",
+  "f6t": "La sonnerie revient",
+  "f6d": "Si le volume est baissé ou mis en silencieux, il revient au maximum après un moment.",
+  "f7t": "Réglages protégés par un PIN",
+  "f7d": "Maintenez l'horloge 5 secondes et saisissez le PIN. Le bouton Retour ne fait rien sur l'écran d'accueil.",
+  "f8t": "Privé par conception",
+  "f8d": "Sans internet, sans publicité, sans compte, aucune donnée collectée.",
+  "f9t": "8 langues",
+  "f9d": "Français, anglais, portugais, espagnol, allemand, italien, néerlandais et polonais.",
+  "setupTitle": "Configuration en 3 étapes",
+  "setupStat": "environ 10 minutes, par un proche",
+  "s1t": "Installer l'app",
+  "s1d": "Installez-la depuis Google Play et ouvrez-la. Android 8 ou plus récent, sur un téléphone avec carte SIM.",
+  "s2t": "Suivre la liste",
+  "s2d": "Les réglages indiquent ce qui manque. Touchez « Faire » à chaque étape jusqu'à « Tout est prêt ✓ » : PIN, autorisations, batterie, écran d'accueil.",
+  "s3t": "Ajouter les personnes",
+  "s3d": "Qui apparaît sur l'écran d'accueil, de qui les appels sont décrochés automatiquement, et qui reçoit les alertes SMS. Tout s'enregistre tout seul.",
+  "supEyebrow": "gratuit · sans publicité · fait sur mon temps libre",
+  "supTitle": "Soutenir le projet",
+  "supText": "Amparo Launcher restera toujours gratuit et sans publicité. S'il aide votre famille, un petit don aide à financer le développement et les outils derrière. Les suggestions et les signalements de bugs sont tout aussi bienvenus.",
+  "supDonate": "Faire un don avec PayPal",
+  "supIssue": "Suggestions et problèmes",
+  "footNote": "Gratuit · sans publicité · aucune donnée collectée",
+  "privacy": "Politique de confidentialité",
+  "storyTitle": "Pourquoi Amparo existe",
+  "storyText": "Ce projet est né quand j'ai voulu préparer un téléphone pour une personne de 86 ans sans rien trouver d'adapté. Les launchers que j'ai trouvés affichaient des publicités ou devaient être payés avant même de pouvoir les essayer. J'ai donc créé celui que je cherchais : simple, gratuit et sans publicité."
+ },
+ "de": {
+  "navDownload": "Google Play",
+  "navSupport": "Unterstützen",
+  "terms": "Nutzungsbedingungen",
+  "eyebrow": "Android-Launcher · kostenlos · ohne Werbung · ohne Internet",
+  "h1": "Ein Handy, das <mark>einfach zu bedienen</mark> ist. Und die Familie ganz nah.",
+  "lead": "Amparo Launcher ersetzt den Startbildschirm durch große Tasten, Anrufe mit Rückfrage, automatisches Annehmen und SMS-Warnungen an die Familie. Für ältere Menschen, bei Sehschwäche oder für alle, die es einfacher wollen. Ein Angehöriger richtet es einmal ein.",
+  "chipCall": "Anrufen",
+  "chipAnswer": "Nimmt selbst ab",
+  "chipAlert": "Warnung an die Familie",
+  "ctaDownload": "Jetzt bei Google Play",
+  "ctaSupport": "Projekt unterstützen",
+  "contacts": "Kontakte",
+  "way0": "Normaler Anruf",
+  "way1": "WhatsApp Video",
+  "cancel": "Abbrechen",
+  "familyPhone": "Anas Handy · Nachrichten",
+  "replay": "Nochmal ↻",
+  "callQ": "{n} anrufen?",
+  "calling": "Wird angerufen…",
+  "incoming": "Eingehender Anruf",
+  "answerIn": "Abnehmen in {n} s",
+  "answered": "Angenommen · Lautsprecher an 🔊",
+  "missed": "Verpasster Anruf von João (10:15)\nTippen zum Zurückrufen",
+  "sms": "Warnung (Amparo): Das Handy von Maria wurde seit über 12 Stunden nicht benutzt. Bitte anrufen.",
+  "stTap": "auf eine Person tippen",
+  "stAsk": "fragt, wie angerufen wird",
+  "stCall": "ruft erst nach Bestätigung an",
+  "stRing": "eine ausgewählte Person ruft an",
+  "stCount": "Countdown…",
+  "stAnswered": "per Lautsprecher angenommen, ohne Berührung",
+  "stIdle": "Handy seit {n} h unbenutzt…",
+  "stSms": "SMS an die Familie gesendet",
+  "featTitle": "Was es kann",
+  "featStat": "alles bleibt auf dem Handy",
+  "kHome": "Start",
+  "kCalls": "Anrufe",
+  "kFamily": "Familie",
+  "kSafe": "sicher",
+  "kLang": "Sprachen",
+  "f1t": "Große Tasten mit Fotos",
+  "f1d": "Bis zu 6 Personen mit Foto und Namen, große Uhr, Datum und Akku. Sonst nichts, worin man sich verirrt.",
+  "f2t": "Fragt vor dem Anrufen",
+  "f2d": "„Maria anrufen?“ mit großen Tasten: normaler Anruf, WhatsApp oder Telegram. Nichts wählt mit einer einzigen Berührung.",
+  "f3t": "Nimmt selbst ab",
+  "f3d": "Normale, WhatsApp- und Telegram-Anrufe ausgewählter Personen werden nach wenigen Sekunden per Lautsprecher angenommen.",
+  "f4t": "Verpasste Anrufe im Blick",
+  "f4d": "Eine rote Karte auf dem Startbildschirm. Ein Tippen ruft zurück.",
+  "f5t": "SMS-Warnungen",
+  "f5d": "Wenn das Handy stundenlang nicht benutzt wird (Schlafenszeit zählt nicht), wenn der Akku schwach ist, und jeden Sonntag ein „alles funktioniert“.",
+  "f6t": "Klingelton kommt zurück",
+  "f6d": "Wird die Lautstärke verringert oder stummgeschaltet, geht sie nach einer Weile wieder auf Maximum.",
+  "f7t": "Einstellungen mit PIN",
+  "f7d": "Die Uhr 5 Sekunden gedrückt halten und die PIN eingeben. Die Zurück-Taste tut auf dem Startbildschirm nichts.",
+  "f8t": "Privat von Grund auf",
+  "f8d": "Kein Internet, keine Werbung, keine Konten, keine Datenerhebung.",
+  "f9t": "8 Sprachen",
+  "f9d": "Deutsch, Englisch, Portugiesisch, Spanisch, Französisch, Italienisch, Niederländisch und Polnisch.",
+  "setupTitle": "In 3 Schritten eingerichtet",
+  "setupStat": "etwa 10 Minuten, von einem Angehörigen",
+  "s1t": "App installieren",
+  "s1d": "Über Google Play installieren und öffnen. Android 8 oder neuer, auf einem Handy mit SIM-Karte.",
+  "s2t": "Der Checkliste folgen",
+  "s2d": "Die Einstellungen zeigen, was fehlt. Bei jedem Schritt auf „Erledigen“ tippen, bis „Alles bereit ✓“ erscheint: PIN, Berechtigungen, Akku, Startbildschirm.",
+  "s3t": "Personen hinzufügen",
+  "s3d": "Wer auf dem Startbildschirm erscheint, wessen Anrufe automatisch angenommen werden und wer die SMS-Warnungen bekommt. Alles speichert sich von selbst.",
+  "supEyebrow": "kostenlos · ohne Werbung · in der Freizeit entwickelt",
+  "supTitle": "Projekt unterstützen",
+  "supText": "Amparo Launcher bleibt immer kostenlos und ohne Werbung. Wenn es Ihrer Familie hilft, trägt eine kleine Spende zur Entwicklung und den Werkzeugen dahinter bei. Vorschläge und Fehlermeldungen sind genauso willkommen.",
+  "supDonate": "Mit PayPal spenden",
+  "supIssue": "Vorschläge und Probleme",
+  "footNote": "Kostenlos · ohne Werbung · keine Datenerhebung",
+  "privacy": "Datenschutzerklärung",
+  "storyTitle": "Warum es Amparo gibt",
+  "storyText": "Dieses Projekt begann, als ich ein Handy für einen 86-jährigen Menschen einrichten wollte und nichts Passendes fand. Die Launcher, die ich fand, zeigten Werbung oder mussten bezahlt werden, bevor man sie überhaupt ausprobieren konnte. Also habe ich den gebaut, den ich gesucht hatte: einfach, kostenlos und ohne Werbung."
+ },
+ "it": {
+  "navDownload": "Google Play",
+  "navSupport": "Sostieni",
+  "terms": "Condizioni d'uso",
+  "eyebrow": "Launcher Android · gratuito · senza pubblicità · senza internet",
+  "h1": "Un telefono <mark>facile da usare</mark>. E la famiglia vicina.",
+  "lead": "Amparo Launcher sostituisce la schermata iniziale con pulsanti grandi, chiamate che chiedono prima di partire, risposta automatica e avvisi via SMS alla famiglia. Per persone anziane, ipovedenti o per chi vuole meno complicazioni. Un familiare lo configura una volta.",
+  "chipCall": "Fare una chiamata",
+  "chipAnswer": "Risponde da solo",
+  "chipAlert": "Avviso alla famiglia",
+  "ctaDownload": "Disponibile su Google Play",
+  "ctaSupport": "Sostieni il progetto",
+  "contacts": "Contatti",
+  "way0": "Chiamata normale",
+  "way1": "WhatsApp video",
+  "cancel": "Annulla",
+  "familyPhone": "Telefono di Ana · Messaggi",
+  "replay": "Ripeti ↻",
+  "callQ": "Chiamare {n}?",
+  "calling": "Chiamata in corso…",
+  "incoming": "Chiamata in arrivo",
+  "answerIn": "Risponde tra {n} s",
+  "answered": "Risposto · vivavoce attivo 🔊",
+  "missed": "Chiamata persa da João (10:15)\nTocca per richiamare",
+  "sms": "Avviso (Amparo): il telefono di Maria non viene usato da più di 12 ore. Conviene chiamare.",
+  "stTap": "tocca una persona",
+  "stAsk": "chiede come chiamare",
+  "stCall": "chiama solo dopo la conferma",
+  "stRing": "sta chiamando una persona scelta",
+  "stCount": "conto alla rovescia…",
+  "stAnswered": "risposto in vivavoce, senza toccare nulla",
+  "stIdle": "telefono inutilizzato da {n} h…",
+  "stSms": "SMS inviato alla famiglia",
+  "featTitle": "Cosa fa",
+  "featStat": "tutto resta sul telefono",
+  "kHome": "home",
+  "kCalls": "chiamate",
+  "kFamily": "famiglia",
+  "kSafe": "sicuro",
+  "kLang": "lingue",
+  "f1t": "Pulsanti grandi con foto",
+  "f1d": "Fino a 6 persone, con foto e nome, orologio grande, data e batteria. Nient'altro in cui perdersi.",
+  "f2t": "Chiede prima di chiamare",
+  "f2d": "\"Chiamare Maria?\" con pulsanti grandi: chiamata normale, WhatsApp o Telegram. Niente parte con un solo tocco.",
+  "f3t": "Risponde da solo",
+  "f3d": "Le chiamate normali, WhatsApp e Telegram delle persone scelte ricevono risposta dopo pochi secondi, in vivavoce.",
+  "f4t": "Chiamate perse in vista",
+  "f4d": "Una scheda rossa nella schermata iniziale. Un tocco per richiamare.",
+  "f5t": "Avvisi via SMS",
+  "f5d": "Se il telefono resta inutilizzato per ore (le ore di sonno non contano), quando la batteria è scarica, e un \"tutto funziona\" ogni domenica.",
+  "f6t": "La suoneria torna",
+  "f6d": "Se il volume viene abbassato o messo in silenzioso, torna al massimo dopo un po'.",
+  "f7t": "Impostazioni con PIN",
+  "f7d": "Tieni premuto l'orologio per 5 secondi e inserisci il PIN. Il tasto Indietro non fa nulla nella schermata iniziale.",
+  "f8t": "Privato per scelta",
+  "f8d": "Niente internet, niente pubblicità, niente account, nessun dato raccolto.",
+  "f9t": "8 lingue",
+  "f9d": "Italiano, inglese, portoghese, spagnolo, francese, tedesco, olandese e polacco.",
+  "setupTitle": "Configurazione in 3 passi",
+  "setupStat": "circa 10 minuti, la fa un familiare",
+  "s1t": "Installa l'app",
+  "s1d": "Installala da Google Play e aprila. Android 8 o successivo, su un telefono con SIM.",
+  "s2t": "Segui la lista",
+  "s2d": "Le impostazioni mostrano cosa manca. Tocca \"Fai\" in ogni passo finché compare \"Tutto pronto ✓\": PIN, autorizzazioni, batteria, schermata iniziale.",
+  "s3t": "Aggiungi le persone",
+  "s3d": "Chi compare nella schermata iniziale, di chi si risponde automaticamente alle chiamate e chi riceve gli avvisi via SMS. Tutto si salva da solo.",
+  "supEyebrow": "gratuito · senza pubblicità · fatto nel tempo libero",
+  "supTitle": "Sostieni il progetto",
+  "supText": "Amparo Launcher sarà sempre gratuito e senza pubblicità. Se aiuta la tua famiglia, una piccola donazione aiuta a pagare lo sviluppo e gli strumenti dietro. Anche suggerimenti e segnalazioni di errori sono benvenuti.",
+  "supDonate": "Dona con PayPal",
+  "supIssue": "Suggerimenti e problemi",
+  "footNote": "Gratuito · senza pubblicità · nessun dato raccolto",
+  "privacy": "Informativa sulla privacy",
+  "storyTitle": "Perché esiste Amparo",
+  "storyText": "Questo progetto è nato quando ho cercato di preparare un telefono per una persona di 86 anni senza trovare nulla di adatto. I launcher che ho trovato avevano pubblicità o andavano pagati prima ancora di poterli provare. Così ho creato quello che cercavo: semplice, gratuito e senza pubblicità."
+ },
+ "nl": {
+  "navDownload": "Google Play",
+  "navSupport": "Steunen",
+  "terms": "Gebruiksvoorwaarden",
+  "eyebrow": "Android-launcher · gratis · geen advertenties · geen internet",
+  "h1": "Een telefoon die <mark>makkelijk werkt</mark>. En familie dichtbij.",
+  "lead": "Amparo Launcher vervangt het startscherm door grote knoppen, oproepen die eerst om bevestiging vragen, automatisch opnemen en sms-waarschuwingen aan familie. Voor ouderen, slechtzienden of iedereen die het eenvoudiger wil. Een familielid stelt het één keer in.",
+  "chipCall": "Bellen",
+  "chipAnswer": "Neemt zelf op",
+  "chipAlert": "Waarschuwing aan familie",
+  "ctaDownload": "Download via Google Play",
+  "ctaSupport": "Steun het project",
+  "contacts": "Contacten",
+  "way0": "Gewoon bellen",
+  "way1": "WhatsApp video",
+  "cancel": "Annuleren",
+  "familyPhone": "Telefoon van Ana · Berichten",
+  "replay": "Opnieuw ↻",
+  "callQ": "{n} bellen?",
+  "calling": "Bellen…",
+  "incoming": "Inkomende oproep",
+  "answerIn": "Opnemen over {n} s",
+  "answered": "Opgenomen · luidspreker aan 🔊",
+  "missed": "Gemiste oproep van João (10:15)\nTik om terug te bellen",
+  "sms": "Waarschuwing (Amparo): de telefoon van Maria is al meer dan 12 uur niet gebruikt. Bel even.",
+  "stTap": "tik op een persoon",
+  "stAsk": "vraagt hoe te bellen",
+  "stCall": "belt pas na bevestiging",
+  "stRing": "een gekozen persoon belt",
+  "stCount": "aftellen…",
+  "stAnswered": "opgenomen op de luidspreker, zonder iets aan te raken",
+  "stIdle": "telefoon {n} uur niet gebruikt…",
+  "stSms": "sms naar de familie verstuurd",
+  "featTitle": "Wat het doet",
+  "featStat": "alles blijft op de telefoon",
+  "kHome": "start",
+  "kCalls": "bellen",
+  "kFamily": "familie",
+  "kSafe": "veilig",
+  "kLang": "talen",
+  "f1t": "Grote knoppen met foto's",
+  "f1d": "Tot 6 personen met foto en naam, grote klok, datum en batterij. Verder niets om in te verdwalen.",
+  "f2t": "Vraagt voor het bellen",
+  "f2d": "\"Maria bellen?\" met grote knoppen: gewoon bellen, WhatsApp of Telegram. Niets belt met één aanraking.",
+  "f3t": "Neemt zelf op",
+  "f3d": "Gewone, WhatsApp- en Telegram-oproepen van gekozen personen worden na een paar seconden opgenomen, op de luidspreker.",
+  "f4t": "Gemiste oproepen in beeld",
+  "f4d": "Een rode kaart op het startscherm. Eén tik belt terug.",
+  "f5t": "Sms-waarschuwingen",
+  "f5d": "Als de telefoon urenlang niet gebruikt wordt (slaapuren tellen niet), bij een bijna lege batterij, en elke zondag een \"alles werkt\".",
+  "f6t": "Beltoon komt terug",
+  "f6d": "Als het volume omlaag of op stil wordt gezet, gaat het na een tijdje terug naar maximaal.",
+  "f7t": "Instellingen achter een pincode",
+  "f7d": "Houd de klok 5 seconden vast en voer de pincode in. De terugknop doet niets op het startscherm.",
+  "f8t": "Privé vanaf het begin",
+  "f8d": "Geen internet, geen advertenties, geen accounts, geen gegevens verzameld.",
+  "f9t": "8 talen",
+  "f9d": "Nederlands, Engels, Portugees, Spaans, Frans, Duits, Italiaans en Pools.",
+  "setupTitle": "In 3 stappen ingesteld",
+  "setupStat": "ongeveer 10 minuten, door een familielid",
+  "s1t": "Installeer de app",
+  "s1d": "Installeer via Google Play en open hem. Android 8 of nieuwer, op een telefoon met simkaart.",
+  "s2t": "Volg de checklist",
+  "s2d": "De instellingen tonen wat ontbreekt. Tik bij elke stap op \"Doen\" tot er \"Alles klaar ✓\" staat: pincode, machtigingen, batterij, startscherm.",
+  "s3t": "Voeg de personen toe",
+  "s3d": "Wie op het startscherm staat, wiens oproepen automatisch worden opgenomen en wie de sms-waarschuwingen krijgt. Alles wordt vanzelf bewaard.",
+  "supEyebrow": "gratis · geen advertenties · gemaakt in vrije tijd",
+  "supTitle": "Steun het project",
+  "supText": "Amparo Launcher blijft altijd gratis en zonder advertenties. Helpt het je familie, dan helpt een kleine donatie de ontwikkeling en de tools erachter te betalen. Suggesties en foutmeldingen zijn net zo welkom.",
+  "supDonate": "Doneer met PayPal",
+  "supIssue": "Suggesties en problemen",
+  "footNote": "Gratis · geen advertenties · geen gegevens verzameld",
+  "privacy": "Privacybeleid",
+  "storyTitle": "Waarom Amparo bestaat",
+  "storyText": "Dit project begon toen ik een telefoon wilde inrichten voor iemand van 86 en niets geschikts vond. De launchers die ik vond, toonden advertenties of moesten betaald worden voordat je ze zelfs maar kon proberen. Dus maakte ik degene die ik zocht: eenvoudig, gratis en zonder advertenties."
+ },
+ "pl": {
+  "navDownload": "Google Play",
+  "navSupport": "Wesprzyj",
+  "terms": "Warunki korzystania",
+  "eyebrow": "Launcher na Androida · za darmo · bez reklam · bez internetu",
+  "h1": "Telefon, który jest <mark>łatwy w obsłudze</mark>. I rodzina blisko.",
+  "lead": "Amparo Launcher zastępuje ekran główny dużymi przyciskami, połączeniami z potwierdzeniem, automatycznym odbieraniem i ostrzeżeniami SMS dla rodziny. Dla osób starszych, słabowidzących lub dla każdego, kto chce mniej komplikacji. Ktoś z rodziny konfiguruje go raz.",
+  "chipCall": "Zadzwoń",
+  "chipAnswer": "Odbiera sam",
+  "chipAlert": "Ostrzeżenie dla rodziny",
+  "ctaDownload": "Pobierz z Google Play",
+  "ctaSupport": "Wesprzyj projekt",
+  "contacts": "Kontakty",
+  "way0": "Zwykłe połączenie",
+  "way1": "WhatsApp wideo",
+  "cancel": "Anuluj",
+  "familyPhone": "Telefon Any · Wiadomości",
+  "replay": "Powtórz ↻",
+  "callQ": "Zadzwonić do: {n}?",
+  "calling": "Łączenie…",
+  "incoming": "Połączenie przychodzące",
+  "answerIn": "Odbiór za {n} s",
+  "answered": "Odebrano · głośnik włączony 🔊",
+  "missed": "Nieodebrane połączenie od João (10:15)\nDotknij, aby oddzwonić",
+  "sms": "Ostrzeżenie (Amparo): telefon Marii nie jest używany od ponad 12 godzin. Warto zadzwonić.",
+  "stTap": "dotknij osoby",
+  "stAsk": "pyta, jak zadzwonić",
+  "stCall": "dzwoni dopiero po potwierdzeniu",
+  "stRing": "dzwoni wybrana osoba",
+  "stCount": "odliczanie…",
+  "stAnswered": "odebrano na głośniku, bez dotykania",
+  "stIdle": "telefon nieużywany od {n} h…",
+  "stSms": "SMS wysłany do rodziny",
+  "featTitle": "Co robi",
+  "featStat": "wszystko zostaje w telefonie",
+  "kHome": "ekran",
+  "kCalls": "połączenia",
+  "kFamily": "rodzina",
+  "kSafe": "bezpieczny",
+  "kLang": "języki",
+  "f1t": "Duże przyciski ze zdjęciami",
+  "f1d": "Do 6 osób ze zdjęciem i imieniem, duży zegar, data i bateria. Nic więcej, w czym można się zgubić.",
+  "f2t": "Pyta przed połączeniem",
+  "f2d": "„Zadzwonić do: Maria?” z dużymi przyciskami: zwykłe połączenie, WhatsApp lub Telegram. Nic nie dzwoni po jednym dotknięciu.",
+  "f3t": "Odbiera sam",
+  "f3d": "Zwykłe połączenia oraz połączenia z WhatsAppa i Telegrama od wybranych osób są odbierane po kilku sekundach, na głośniku.",
+  "f4t": "Nieodebrane połączenia na widoku",
+  "f4d": "Czerwona karta na ekranie głównym. Jedno dotknięcie, aby oddzwonić.",
+  "f5t": "Ostrzeżenia SMS",
+  "f5d": "Gdy telefon przez wiele godzin nie jest używany (godziny snu się nie liczą), gdy bateria jest słaba, oraz co niedzielę „wszystko działa”.",
+  "f6t": "Dzwonek wraca",
+  "f6d": "Jeśli głośność zostanie ściszona lub wyciszona, po chwili wraca na maksimum.",
+  "f7t": "Ustawienia chronione PIN-em",
+  "f7d": "Przytrzymaj zegar przez 5 sekund i wpisz PIN. Przycisk Wstecz nic nie robi na ekranie głównym.",
+  "f8t": "Prywatny z założenia",
+  "f8d": "Bez internetu, bez reklam, bez kont, bez zbierania danych.",
+  "f9t": "8 języków",
+  "f9d": "Polski, angielski, portugalski, hiszpański, francuski, niemiecki, włoski i niderlandzki.",
+  "setupTitle": "Konfiguracja w 3 krokach",
+  "setupStat": "około 10 minut, robi to ktoś z rodziny",
+  "s1t": "Zainstaluj aplikację",
+  "s1d": "Zainstaluj ją z Google Play i otwórz. Android 8 lub nowszy, telefon z kartą SIM.",
+  "s2t": "Przejdź listę kontrolną",
+  "s2d": "Ustawienia pokazują, czego brakuje. Dotknij „Zrób” przy każdym kroku, aż pojawi się „Wszystko gotowe ✓”: PIN, uprawnienia, bateria, ekran główny.",
+  "s3t": "Dodaj osoby",
+  "s3d": "Kto pojawia się na ekranie głównym, czyje połączenia są odbierane automatycznie i kto dostaje ostrzeżenia SMS. Wszystko zapisuje się samo.",
+  "supEyebrow": "za darmo · bez reklam · tworzony w wolnym czasie",
+  "supTitle": "Wesprzyj projekt",
+  "supText": "Amparo Launcher zawsze będzie darmowy i bez reklam. Jeśli pomaga Twojej rodzinie, niewielka darowizna pomaga pokryć koszty rozwoju i narzędzi. Sugestie i zgłoszenia błędów są równie mile widziane.",
+  "supDonate": "Wpłać darowiznę przez PayPal",
+  "supIssue": "Sugestie i problemy",
+  "footNote": "Za darmo · bez reklam · bez zbierania danych",
+  "privacy": "Polityka prywatności",
+  "storyTitle": "Dlaczego powstał Amparo",
+  "storyText": "Ten projekt zaczął się, gdy próbowałem przygotować telefon dla 86-letniej osoby i nie znalazłem nic odpowiedniego. Launchery, które znalazłem, miały reklamy albo trzeba było za nie zapłacić, zanim w ogóle można je było wypróbować. Więc zrobiłem taki, jakiego szukałem: prosty, darmowy i bez reklam."
+ }
+};
+const LOCALE = {"en": "en-GB", "pt": "pt-PT", "es": "es-ES", "fr": "fr-FR", "de": "de-DE", "it": "it-IT", "nl": "nl-NL", "pl": "pl-PL"};
+
+const $ = id => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let lang = AmparoLang.pick();
+let scene = "call", runId = 0;
+const t = k => T[lang][k];
+const fmt = (k, v) => t(k).replace("{n}", v);
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => {
+    const v = t(el.dataset.t);
+    if (typeof v !== "string") return;
+    if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
+  });
+  $("date").textContent = new Date().toLocaleDateString(LOCALE[lang], { weekday: "long", day: "numeric", month: "long" });
+}
+
+const center = el => {
+  const p = $("phone").getBoundingClientRect(), r = el.getBoundingClientRect();
+  return [r.left - p.left + r.width / 2, r.top - p.top + r.height / 2];
+};
+async function tap(el, id) {
+  const f = $("finger"), [x, y] = center(el);
+  f.style.left = x + "px"; f.style.top = y + "px";
+  await wait(550); if (id !== runId) return false;
+  f.classList.add("tap"); el.classList.add("press");
+  await wait(180);
+  f.classList.remove("tap"); el.classList.remove("press");
+  await wait(250);
+  return id === runId;
+}
+
+function reset() {
+  ["sheet", "calling", "incoming", "msgs"].forEach(k => $(k).classList.remove("show"));
+  $("incoming").classList.remove("ok"); $("calling").classList.remove("ok");
+  $("bubble").classList.remove("in");
+  $("missed").hidden = true;
+  $("finger").style.top = "110%"; $("finger").style.left = "50%";
+  $("clock").textContent = "10:42";
+}
+
+// Final, still frame of each scene: used for reduced motion and after language switches.
+function still(s) {
+  reset();
+  if (s === "call") { $("q").textContent = fmt("callQ", "Maria"); $("sheet").classList.add("show"); $("status").textContent = t("stAsk"); }
+  if (s === "answer") { $("incoming").classList.add("show", "ok"); $("ring").textContent = t("answered"); $("status").textContent = t("stAnswered"); }
+  if (s === "alert") { $("msgs").classList.add("show"); $("bubble").innerHTML = t("sms") + "<small>08:00</small>"; $("bubble").classList.add("in"); $("status").textContent = t("stSms"); }
+}
+
+async function play(s) {
+  const id = ++runId;
+  if (reduceMotion) { still(s); return; }
+  reset();
+  await wait(300); if (id !== runId) return;
+
+  if (s === "call") {
+    $("status").textContent = t("stTap");
+    if (!await tap($("t0"), id)) return;
+    $("q").textContent = fmt("callQ", "Maria");
+    $("sheet").classList.add("show"); $("status").textContent = t("stAsk");
+    await wait(900); if (id !== runId) return;
+    if (!await tap($("o0"), id)) return;
+    $("sheet").classList.remove("show");
+    $("callingText").textContent = t("calling");
+    $("calling").classList.add("show"); $("status").textContent = t("stCall");
+    $("finger").style.top = "110%";
+  }
+
+  if (s === "answer") {
+    $("status").textContent = t("stRing");
+    $("ring").textContent = t("incoming");
+    $("incoming").classList.add("show");
+    await wait(900);
+    for (let n = 5; n > 0; n--) {
+      if (id !== runId) return;
+      $("ring").textContent = fmt("answerIn", n); $("status").textContent = t("stCount");
+      await wait(600);
+    }
+    if (id !== runId) return;
+    $("incoming").classList.add("ok"); $("ring").textContent = t("answered"); $("status").textContent = t("stAnswered");
+    await wait(1600); if (id !== runId) return;
+    // Afterwards the home screen shows a missed call from someone else, as a red card.
+    $("incoming").classList.remove("show", "ok");
+    $("missed").textContent = t("missed"); $("missed").hidden = false;
+  }
+
+  if (s === "alert") {
+    for (let h = 0; h <= 12; h += 2) {
+      if (id !== runId) return;
+      $("status").textContent = fmt("stIdle", h);
+      $("clock").textContent = String((10 + h) % 24).padStart(2, "0") + ":42";
+      await wait(260);
+    }
+    $("msgs").classList.add("show");
+    $("bubble").innerHTML = t("sms") + "<small>22:42</small>";
+    await wait(400); if (id !== runId) return;
+    $("bubble").classList.add("in"); $("status").textContent = t("stSms");
+  }
+}
+
+document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+  scene = chip.dataset.scene;
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+  play(scene);
+}));
+$("replay").addEventListener("click", () => play(scene));
+AmparoLang.fill($("lang"), lang, l => { lang = l; applyLang(); runId++; still(scene); });
+
+applyLang();
+still("call");
+setTimeout(() => play("call"), 500);
+</script>
+</body>
+</html>

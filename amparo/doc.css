@@ -1,0 +1,18 @@
+:root { --paper:#f6f7f4; --ink:#15191f; --muted:#5b6370; --line:#d9ddd6; --brand:#1565c0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#12151a; --ink:#eef0ec; --muted:#9aa3ae; --line:#2c333c; --brand:#7fa6ea; color-scheme:dark; } }
+:root[data-theme="dark"] { --paper:#12151a; --ink:#eef0ec; --muted:#9aa3ae; --line:#2c333c; --brand:#7fa6ea; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:720px; margin:0 auto; padding:24px 20px 64px; }
+nav { display:flex; align-items:center; gap:10px; padding-block:18px; }
+nav a { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font:800 1.05rem "Archivo", system-ui, sans-serif; }
+nav img { width:28px; height:28px; }
+h1 { font:900 clamp(2rem,5vw,2.8rem)/1.1 "Archivo", system-ui, sans-serif; font-stretch:72%; margin:24px 0 4px; }
+h2 { font:800 1.25rem/1.2 "Archivo", system-ui, sans-serif; margin:32px 0 8px; }
+.meta { color:var(--muted); font:500 .8rem "IBM Plex Mono", ui-monospace, monospace; }
+hr { border:0; border-top:1px solid var(--line); margin:48px 0 8px; }
+a { color:var(--brand); }
+li { margin-bottom:6px; }
+nav { justify-content: space-between; }
+.lang { font: 600 0.8rem "IBM Plex Mono", ui-monospace, monospace; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 4px 8px; }
+[hidden] { display: none !important; }

@@ -1,6 +1,3 @@
-# Quick-start instructions
+# scafer.github.io
 
-- gem install bundler jekyll
-- jekyll new my-awesome-site
-- cd my-awesome-site
-- bundle exec jekyll serve
+Personal site, plain HTML (no build). Published by GitHub Pages from `main`.
