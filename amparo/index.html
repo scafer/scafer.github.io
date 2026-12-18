@@ -43,7 +43,8 @@ a { color: var(--brand); }
 .nav a { color: var(--ink); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
 .nav a:hover { text-decoration: underline; }
 .nav a, .nav .brand { white-space: nowrap; }
-@media (max-width: 460px) { .nav a[href="#support"] { display: none; } }
+/* On phones the nav keeps only the brand and the language menu; the hero has the download and support buttons. */
+@media (max-width: 560px) { .nav a:not(.brand) { display: none; } .nav .brand { min-width: 0; } }
 .lang { font: 600 0.75rem var(--mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 .site { display: grid; gap: 64px; padding-block: 24px 64px; }
 
@@ -128,7 +129,7 @@ a { color: var(--brand); }
 <div class="page">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="./"><img src="icon.svg" alt="">Amparo Launcher</a>
-    <a href="https://play.google.com/store/apps/details?id=org.amparo.launcher" data-t="navDownload">Google Play</a>
+    <a href="https://github.com/scafer/amparo-launcher/releases/latest/download/app-release.apk" data-t="navDownload">Download</a>
     <a href="#support" data-t="navSupport">Support</a>
     <select class="lang" id="lang" aria-label="Language"></select>
   </nav>
@@ -145,7 +146,7 @@ a { color: var(--brand); }
           <button class="chip" type="button" data-scene="alert" aria-pressed="false" data-t="chipAlert">Family alert</button>
         </div>
         <div class="ctas">
-          <a class="cta primary" href="https://play.google.com/store/apps/details?id=org.amparo.launcher" data-t="ctaDownload">Get it on Google Play</a>
+          <a class="cta primary" href="https://github.com/scafer/amparo-launcher/releases/latest/download/app-release.apk" data-t="ctaDownload">Download for Android</a>
           <a class="cta" href="#support" data-t="ctaSupport">Support the project</a>
         </div>
       </div>
@@ -210,7 +211,7 @@ a { color: var(--brand); }
     <section class="block">
       <div class="head"><h3 data-t="setupTitle">Set up in 3 steps</h3><span class="stat" data-t="setupStat">about 10 minutes, done by a family member</span></div>
       <div class="xsteps">
-        <div class="xstep"><span class="n">1</span><div><b data-t="s1t">Install the app</b><p class="muted" data-t="s1d">Install it from Google Play and open it. Android 8 or newer, on a phone with a SIM card.</p></div></div>
+        <div class="xstep"><span class="n">1</span><div><b data-t="s1t">Install the app</b><p class="muted" data-t="s1d">Download the APK on the phone and open it (allow installing from this source when Android asks). Android 8 or newer, on a phone with a SIM card. On Android 13 or newer, before giving notification access: Settings > Apps > Amparo Launcher > ⋮ > Allow restricted settings.</p></div></div>
         <div class="xstep"><span class="n">2</span><div><b data-t="s2t">Follow the checklist</b><p class="muted" data-t="s2d">The settings show what is missing. Tap "Do it" on each step until it says "All set ✓": PIN, permissions, battery, home screen.</p></div></div>
         <div class="xstep"><span class="n">3</span><div><b data-t="s3t">Add the people</b><p class="muted" data-t="s3d">Who appears on the home screen, whose calls are answered automatically, and who gets the SMS alerts. Everything saves on its own.</p></div></div>
       </div>
@@ -236,6 +237,7 @@ a { color: var(--brand); }
     <span data-t="footNote">Free · no ads · no data collected</span>
     <a href="privacy.html" data-t="privacy">Privacy policy</a>
     <a href="terms.html" data-t="terms">Terms of use</a>
+    <a href="https://github.com/scafer/amparo-launcher" data-t="source">Source code (MIT)</a>
     <a href="../">scafer.github.io</a>
   </footer>
 </div>
@@ -243,7 +245,7 @@ a { color: var(--brand); }
 <script>
 const T = {
  "en": {
-  "navDownload": "Google Play",
+  "navDownload": "Download",
   "navSupport": "Support",
   "terms": "Terms of use",
   "eyebrow": "Android launcher · free · no ads · no internet",
@@ -252,7 +254,7 @@ const T = {
   "chipCall": "Make a call",
   "chipAnswer": "Answers by itself",
   "chipAlert": "Family alert",
-  "ctaDownload": "Get it on Google Play",
+  "ctaDownload": "Download for Android",
   "ctaSupport": "Support the project",
   "contacts": "Contacts",
   "way0": "Phone call",
@@ -303,7 +305,7 @@ const T = {
   "setupTitle": "Set up in 3 steps",
   "setupStat": "about 10 minutes, done by a family member",
   "s1t": "Install the app",
-  "s1d": "Install it from Google Play and open it. Android 8 or newer, on a phone with a SIM card.",
+  "s1d": "Download the APK on the phone and open it (allow installing from this source when Android asks). Android 8 or newer, on a phone with a SIM card. On Android 13 or newer, before giving notification access: Settings > Apps > Amparo Launcher > ⋮ > Allow restricted settings.",
   "s2t": "Follow the checklist",
   "s2d": "The settings show what is missing. Tap \"Do it\" on each step until it says \"All set ✓\": PIN, permissions, battery, home screen.",
   "s3t": "Add the people",
@@ -314,12 +316,13 @@ const T = {
   "supDonate": "Donate with PayPal",
   "supIssue": "Suggestions and problems",
   "footNote": "Free · no ads · no data collected",
+  "source": "Source code (MIT)",
   "privacy": "Privacy policy",
   "storyTitle": "Why Amparo exists",
   "storyText": "This project started when I tried to set up a phone for an 86-year-old and could not find anything suitable. The launchers I found either showed ads or had to be paid for before you could even try them. So I built the one I was looking for: simple, free, and without ads."
  },
  "pt": {
-  "navDownload": "Google Play",
+  "navDownload": "Descarregar",
   "navSupport": "Apoiar",
   "terms": "Termos de utilização",
   "eyebrow": "Launcher Android · gratuito · sem anúncios · sem internet",
@@ -328,7 +331,7 @@ const T = {
   "chipCall": "Fazer uma chamada",
   "chipAnswer": "Atende sozinho",
   "chipAlert": "Aviso à família",
-  "ctaDownload": "Disponível na Google Play",
+  "ctaDownload": "Descarregar para Android",
   "ctaSupport": "Apoiar o projeto",
   "contacts": "Contactos",
   "way0": "Chamada normal",
@@ -379,7 +382,7 @@ const T = {
   "setupTitle": "Configurar em 3 passos",
   "setupStat": "cerca de 10 minutos, feito por um familiar",
   "s1t": "Instalar a app",
-  "s1d": "Instala-a pela Google Play e abre-a. Android 8 ou mais recente, num telefone com cartão SIM.",
+  "s1d": "Descarrega o APK no telefone e abre-o (permite instalar desta origem quando o Android perguntar). Android 8 ou mais recente, num telefone com cartão SIM. No Android 13 ou mais recente, antes de dar acesso às notificações: Definições > Apps > Amparo Launcher > ⋮ > Permitir definições restritas.",
   "s2t": "Seguir a lista",
   "s2d": "As definições mostram o que falta. Carrega em \"Fazer\" em cada passo até aparecer \"Tudo pronto ✓\": PIN, autorizações, bateria, ecrã inicial.",
   "s3t": "Juntar as pessoas",
@@ -390,12 +393,13 @@ const T = {
   "supDonate": "Doar com PayPal",
   "supIssue": "Sugestões e problemas",
   "footNote": "Gratuito · sem anúncios · sem recolha de dados",
+  "source": "Código-fonte (MIT)",
   "privacy": "Política de privacidade",
   "storyTitle": "Porque existe o Amparo",
   "storyText": "Este projeto começou quando tentei preparar um telemóvel para uma pessoa de 86 anos e não encontrei nada adequado. Os launchers que encontrei ou tinham anúncios ou tinham de ser pagos antes sequer de os poder experimentar. Por isso fiz o que andava à procura: simples, gratuito e sem anúncios."
  },
  "es": {
-  "navDownload": "Google Play",
+  "navDownload": "Descargar",
   "navSupport": "Apoyar",
   "terms": "Condiciones de uso",
   "eyebrow": "Launcher para Android · gratis · sin anuncios · sin internet",
@@ -404,7 +408,7 @@ const T = {
   "chipCall": "Hacer una llamada",
   "chipAnswer": "Contesta solo",
   "chipAlert": "Aviso a la familia",
-  "ctaDownload": "Disponible en Google Play",
+  "ctaDownload": "Descargar para Android",
   "ctaSupport": "Apoyar el proyecto",
   "contacts": "Contactos",
   "way0": "Llamada normal",
@@ -455,7 +459,7 @@ const T = {
   "setupTitle": "Configurar en 3 pasos",
   "setupStat": "unos 10 minutos, lo hace un familiar",
   "s1t": "Instalar la app",
-  "s1d": "Instálala desde Google Play y ábrela. Android 8 o posterior, en un móvil con tarjeta SIM.",
+  "s1d": "Descarga el APK en el móvil y ábrelo (permite instalar desde esta fuente cuando Android lo pida). Android 8 o posterior, en un móvil con tarjeta SIM. En Android 13 o posterior, antes de dar acceso a las notificaciones: Ajustes > Aplicaciones > Amparo Launcher > ⋮ > Permitir ajustes restringidos.",
   "s2t": "Seguir la lista",
   "s2d": "Los ajustes muestran lo que falta. Pulsa \"Hacer\" en cada paso hasta que aparezca \"Todo listo ✓\": PIN, permisos, batería, pantalla de inicio.",
   "s3t": "Añadir a las personas",
@@ -466,12 +470,13 @@ const T = {
   "supDonate": "Donar con PayPal",
   "supIssue": "Sugerencias y problemas",
   "footNote": "Gratis · sin anuncios · sin recogida de datos",
+  "source": "Código fuente (MIT)",
   "privacy": "Política de privacidad",
   "storyTitle": "Por qué existe Amparo",
   "storyText": "Este proyecto empezó cuando intenté preparar un móvil para una persona de 86 años y no encontré nada adecuado. Los launchers que encontré o tenían anuncios o había que pagarlos antes siquiera de poder probarlos. Así que hice el que buscaba: sencillo, gratis y sin anuncios."
  },
  "fr": {
-  "navDownload": "Google Play",
+  "navDownload": "Télécharger",
   "navSupport": "Soutenir",
   "terms": "Conditions d'utilisation",
   "eyebrow": "Launcher Android · gratuit · sans publicité · sans internet",
@@ -480,7 +485,7 @@ const T = {
   "chipCall": "Passer un appel",
   "chipAnswer": "Répond tout seul",
   "chipAlert": "Alerte à la famille",
-  "ctaDownload": "Disponible sur Google Play",
+  "ctaDownload": "Télécharger pour Android",
   "ctaSupport": "Soutenir le projet",
   "contacts": "Contacts",
   "way0": "Appel normal",
@@ -531,7 +536,7 @@ const T = {
   "setupTitle": "Configuration en 3 étapes",
   "setupStat": "environ 10 minutes, par un proche",
   "s1t": "Installer l'app",
-  "s1d": "Installez-la depuis Google Play et ouvrez-la. Android 8 ou plus récent, sur un téléphone avec carte SIM.",
+  "s1d": "Téléchargez l'APK sur le téléphone et ouvrez-le (autorisez cette source quand Android le demande). Android 8 ou plus récent, sur un téléphone avec carte SIM. Sur Android 13 ou plus récent, avant d'autoriser l'accès aux notifications : Paramètres > Applications > Amparo Launcher > ⋮ > Autoriser les paramètres restreints.",
   "s2t": "Suivre la liste",
   "s2d": "Les réglages indiquent ce qui manque. Touchez « Faire » à chaque étape jusqu'à « Tout est prêt ✓ » : PIN, autorisations, batterie, écran d'accueil.",
   "s3t": "Ajouter les personnes",
@@ -542,12 +547,13 @@ const T = {
   "supDonate": "Faire un don avec PayPal",
   "supIssue": "Suggestions et problèmes",
   "footNote": "Gratuit · sans publicité · aucune donnée collectée",
+  "source": "Code source (MIT)",
   "privacy": "Politique de confidentialité",
   "storyTitle": "Pourquoi Amparo existe",
   "storyText": "Ce projet est né quand j'ai voulu préparer un téléphone pour une personne de 86 ans sans rien trouver d'adapté. Les launchers que j'ai trouvés affichaient des publicités ou devaient être payés avant même de pouvoir les essayer. J'ai donc créé celui que je cherchais : simple, gratuit et sans publicité."
  },
  "de": {
-  "navDownload": "Google Play",
+  "navDownload": "Herunterladen",
   "navSupport": "Unterstützen",
   "terms": "Nutzungsbedingungen",
   "eyebrow": "Android-Launcher · kostenlos · ohne Werbung · ohne Internet",
@@ -556,7 +562,7 @@ const T = {
   "chipCall": "Anrufen",
   "chipAnswer": "Nimmt selbst ab",
   "chipAlert": "Warnung an die Familie",
-  "ctaDownload": "Jetzt bei Google Play",
+  "ctaDownload": "Für Android herunterladen",
   "ctaSupport": "Projekt unterstützen",
   "contacts": "Kontakte",
   "way0": "Normaler Anruf",
@@ -607,7 +613,7 @@ const T = {
   "setupTitle": "In 3 Schritten eingerichtet",
   "setupStat": "etwa 10 Minuten, von einem Angehörigen",
   "s1t": "App installieren",
-  "s1d": "Über Google Play installieren und öffnen. Android 8 oder neuer, auf einem Handy mit SIM-Karte.",
+  "s1d": "APK auf dem Handy herunterladen und öffnen (die Installation aus dieser Quelle erlauben, wenn Android fragt). Android 8 oder neuer, auf einem Handy mit SIM-Karte. Ab Android 13, vor dem Benachrichtigungszugriff: Einstellungen > Apps > Amparo Launcher > ⋮ > Eingeschränkte Einstellungen zulassen.",
   "s2t": "Der Checkliste folgen",
   "s2d": "Die Einstellungen zeigen, was fehlt. Bei jedem Schritt auf „Erledigen“ tippen, bis „Alles bereit ✓“ erscheint: PIN, Berechtigungen, Akku, Startbildschirm.",
   "s3t": "Personen hinzufügen",
@@ -618,12 +624,13 @@ const T = {
   "supDonate": "Mit PayPal spenden",
   "supIssue": "Vorschläge und Probleme",
   "footNote": "Kostenlos · ohne Werbung · keine Datenerhebung",
+  "source": "Quellcode (MIT)",
   "privacy": "Datenschutzerklärung",
   "storyTitle": "Warum es Amparo gibt",
   "storyText": "Dieses Projekt begann, als ich ein Handy für einen 86-jährigen Menschen einrichten wollte und nichts Passendes fand. Die Launcher, die ich fand, zeigten Werbung oder mussten bezahlt werden, bevor man sie überhaupt ausprobieren konnte. Also habe ich den gebaut, den ich gesucht hatte: einfach, kostenlos und ohne Werbung."
  },
  "it": {
-  "navDownload": "Google Play",
+  "navDownload": "Scarica",
   "navSupport": "Sostieni",
   "terms": "Condizioni d'uso",
   "eyebrow": "Launcher Android · gratuito · senza pubblicità · senza internet",
@@ -632,7 +639,7 @@ const T = {
   "chipCall": "Fare una chiamata",
   "chipAnswer": "Risponde da solo",
   "chipAlert": "Avviso alla famiglia",
-  "ctaDownload": "Disponibile su Google Play",
+  "ctaDownload": "Scarica per Android",
   "ctaSupport": "Sostieni il progetto",
   "contacts": "Contatti",
   "way0": "Chiamata normale",
@@ -683,7 +690,7 @@ const T = {
   "setupTitle": "Configurazione in 3 passi",
   "setupStat": "circa 10 minuti, la fa un familiare",
   "s1t": "Installa l'app",
-  "s1d": "Installala da Google Play e aprila. Android 8 o successivo, su un telefono con SIM.",
+  "s1d": "Scarica l'APK sul telefono e aprilo (consenti l'installazione da questa origine quando Android lo chiede). Android 8 o successivo, su un telefono con SIM. Da Android 13, prima di dare l'accesso alle notifiche: Impostazioni > App > Amparo Launcher > ⋮ > Consenti impostazioni con limitazioni.",
   "s2t": "Segui la lista",
   "s2d": "Le impostazioni mostrano cosa manca. Tocca \"Fai\" in ogni passo finché compare \"Tutto pronto ✓\": PIN, autorizzazioni, batteria, schermata iniziale.",
   "s3t": "Aggiungi le persone",
@@ -694,12 +701,13 @@ const T = {
   "supDonate": "Dona con PayPal",
   "supIssue": "Suggerimenti e problemi",
   "footNote": "Gratuito · senza pubblicità · nessun dato raccolto",
+  "source": "Codice sorgente (MIT)",
   "privacy": "Informativa sulla privacy",
   "storyTitle": "Perché esiste Amparo",
   "storyText": "Questo progetto è nato quando ho cercato di preparare un telefono per una persona di 86 anni senza trovare nulla di adatto. I launcher che ho trovato avevano pubblicità o andavano pagati prima ancora di poterli provare. Così ho creato quello che cercavo: semplice, gratuito e senza pubblicità."
  },
  "nl": {
-  "navDownload": "Google Play",
+  "navDownload": "Downloaden",
   "navSupport": "Steunen",
   "terms": "Gebruiksvoorwaarden",
   "eyebrow": "Android-launcher · gratis · geen advertenties · geen internet",
@@ -708,7 +716,7 @@ const T = {
   "chipCall": "Bellen",
   "chipAnswer": "Neemt zelf op",
   "chipAlert": "Waarschuwing aan familie",
-  "ctaDownload": "Download via Google Play",
+  "ctaDownload": "Download voor Android",
   "ctaSupport": "Steun het project",
   "contacts": "Contacten",
   "way0": "Gewoon bellen",
@@ -759,7 +767,7 @@ const T = {
   "setupTitle": "In 3 stappen ingesteld",
   "setupStat": "ongeveer 10 minuten, door een familielid",
   "s1t": "Installeer de app",
-  "s1d": "Installeer via Google Play en open hem. Android 8 of nieuwer, op een telefoon met simkaart.",
+  "s1d": "Download de APK op de telefoon en open hem (sta installeren uit deze bron toe als Android erom vraagt). Android 8 of nieuwer, op een telefoon met simkaart. Vanaf Android 13, vóór je meldingstoegang geeft: Instellingen > Apps > Amparo Launcher > ⋮ > Beperkte instellingen toestaan.",
   "s2t": "Volg de checklist",
   "s2d": "De instellingen tonen wat ontbreekt. Tik bij elke stap op \"Doen\" tot er \"Alles klaar ✓\" staat: pincode, machtigingen, batterij, startscherm.",
   "s3t": "Voeg de personen toe",
@@ -770,12 +778,13 @@ const T = {
   "supDonate": "Doneer met PayPal",
   "supIssue": "Suggesties en problemen",
   "footNote": "Gratis · geen advertenties · geen gegevens verzameld",
+  "source": "Broncode (MIT)",
   "privacy": "Privacybeleid",
   "storyTitle": "Waarom Amparo bestaat",
   "storyText": "Dit project begon toen ik een telefoon wilde inrichten voor iemand van 86 en niets geschikts vond. De launchers die ik vond, toonden advertenties of moesten betaald worden voordat je ze zelfs maar kon proberen. Dus maakte ik degene die ik zocht: eenvoudig, gratis en zonder advertenties."
  },
  "pl": {
-  "navDownload": "Google Play",
+  "navDownload": "Pobierz",
   "navSupport": "Wesprzyj",
   "terms": "Warunki korzystania",
   "eyebrow": "Launcher na Androida · za darmo · bez reklam · bez internetu",
@@ -784,7 +793,7 @@ const T = {
   "chipCall": "Zadzwoń",
   "chipAnswer": "Odbiera sam",
   "chipAlert": "Ostrzeżenie dla rodziny",
-  "ctaDownload": "Pobierz z Google Play",
+  "ctaDownload": "Pobierz na Androida",
   "ctaSupport": "Wesprzyj projekt",
   "contacts": "Kontakty",
   "way0": "Zwykłe połączenie",
@@ -835,7 +844,7 @@ const T = {
   "setupTitle": "Konfiguracja w 3 krokach",
   "setupStat": "około 10 minut, robi to ktoś z rodziny",
   "s1t": "Zainstaluj aplikację",
-  "s1d": "Zainstaluj ją z Google Play i otwórz. Android 8 lub nowszy, telefon z kartą SIM.",
+  "s1d": "Pobierz plik APK na telefon i otwórz go (zezwól na instalację z tego źródła, gdy Android zapyta). Android 8 lub nowszy, telefon z kartą SIM. Od Androida 13, przed przyznaniem dostępu do powiadomień: Ustawienia > Aplikacje > Amparo Launcher > ⋮ > Zezwól na ustawienia z ograniczeniami.",
   "s2t": "Przejdź listę kontrolną",
   "s2d": "Ustawienia pokazują, czego brakuje. Dotknij „Zrób” przy każdym kroku, aż pojawi się „Wszystko gotowe ✓”: PIN, uprawnienia, bateria, ekran główny.",
   "s3t": "Dodaj osoby",
@@ -846,6 +855,7 @@ const T = {
   "supDonate": "Wpłać darowiznę przez PayPal",
   "supIssue": "Sugestie i problemy",
   "footNote": "Za darmo · bez reklam · bez zbierania danych",
+  "source": "Kod źródłowy (MIT)",
   "privacy": "Polityka prywatności",
   "storyTitle": "Dlaczego powstał Amparo",
   "storyText": "Ten projekt zaczął się, gdy próbowałem przygotować telefon dla 86-letniej osoby i nie znalazłem nic odpowiedniego. Launchery, które znalazłem, miały reklamy albo trzeba było za nie zapłacić, zanim w ogóle można je było wypróbować. Więc zrobiłem taki, jakiego szukałem: prosty, darmowy i bez reklam."
